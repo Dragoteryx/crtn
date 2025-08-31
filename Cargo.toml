@@ -1,0 +1,24 @@
+[package]
+name = "crtn"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+std = []
+executor = [
+	"dep:crossbeam-channel",
+	"std"
+]
+
+[dependencies]
+pin-project-lite = "0.2.16"
+
+[dependencies.crossbeam-channel]
+version = "0.5.15"
+optional = true
+
+[build-dependencies]
+rustc_version = "0.4.1"
+
+[package.metadata.docs.rs]
+all-features = true
