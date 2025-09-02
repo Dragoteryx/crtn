@@ -5,9 +5,9 @@ use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::thread::{JoinHandle, spawn};
 
 /// Spawns a blocking function onto a separate thread, returning a future that resolves to its output.
-/// 
+///
 /// The thread will be joined when the future is dropped, unless the thread handle has been taken with [`Blocking::take_thread_handle`] or forgotten with [`Blocking::forget_thread_handle`].
-/// 
+///
 /// Panics will be propagated to the caller when the future is polled.
 pub fn blocking<F, T>(func: F) -> Blocking<T>
 where

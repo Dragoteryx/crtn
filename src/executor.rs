@@ -25,6 +25,7 @@ pub fn spawn<F: IntoFuture + 'static>(future: F) -> JoinHandle<F::Output> {
 pub fn poll() -> usize {
 	Executor::thread_local(|executor| executor.poll())
 }
+
 /// Blocks until all tasks in the thread local executor are complete.\
 /// This is implemented as a busy-wait loop and should be avoided if possible.
 pub fn block() {
@@ -117,14 +118,10 @@ impl<'f> Executor<'f> {
 	/// Polls all pollable tasks in the executor, returning how many were polled.\
 	/// This should be called periodically to ensure that tasks are polled, and will never poll the same task more than once per call.
 	pub fn poll(&self) -> usize {
-		let mut ticked = HashSet::new();
-		for id in self.receiver.try_iter() {
-			if ticked.insert(id) {
-				self.poll_task(id);
-			}
-		}
-
-		ticked.len()
+		let pollable_tasks = self.receiver.try_iter().collect::<HashSet<_>>();
+		let task_count = pollable_tasks.len();
+		pollable_tasks.into_iter().for_each(|id| self.poll_task(id));
+		task_count
 	}
 
 	/// Blocks until all tasks in the executor are complete.\
